@@ -15,3 +15,13 @@ export default function HashRouter(rootElement, routes) {
   });
   rootElement.appendChild(generateStructure(managePath()));
 }
+
+export function HashLink(props) {
+  return {
+    tag: "a",
+    props: {
+      href: "#" + props.path,
+    },
+    children: [props.title],
+  };
+}
