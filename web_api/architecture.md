@@ -141,6 +141,15 @@ Au clic : `preventDefault()` (pas de rechargement), `pushState`, puis événemen
 
 Même principe, mais basé sur `window.location.hash` (`#/page1`) et l'événement `hashchange`. Avantage : fonctionne sans configuration serveur (pas de réécriture d'URL).
 
+**`HashLink(props)`** : l'équivalent de `BrowserLink` pour ce routeur. Il retourne une structure `<a href="#/chemin">`. Aucun `onClick` n'est nécessaire : le navigateur met à jour le hash tout seul et émet `hashchange`, que le routeur écoute.
+
+```js
+HashLink({ title: "Page 1", path: "/page1" })
+// => { tag: "a", props: { href: "#/page1" }, children: ["Page 1"] }
+```
+
+> `BrowserLink` et `HashLink` ne sont pas interchangeables : chacun doit être utilisé avec son routeur (`BrowserLink` sous `HashRouter` ne déclenche aucune navigation).
+
 ## Exemples d'utilisation
 
 ### Démarrer l'application
@@ -232,6 +241,16 @@ HashRouter(document.getElementById("root"), routes);
 // URLs : index.html#/page1
 ```
 
+Dans les vues, remplacer `BrowserLink` par `HashLink` :
+
+```js
+import { HashLink } from "../components/HashRouter.js";
+
+children: [
+  HashLink({ title: "Aller à Hello", path: "/hello" }),
+]
+```
+
 ## Limites et points d'attention (état actuel)
 
 - **Pas de re-rendu automatique** : aucun `state`, pas de diff. Pour changer l'affichage, soit on manipule le DOM à la main (comme `Page1Struct`), soit on remplace toute la page via le routeur.
@@ -241,6 +260,7 @@ HashRouter(document.getElementById("root"), routes);
 - **`dataset` en minuscules** : `dataUserId` produit `data-userid` (et non `data-user-id`).
 - **Un seul enfant remplaçable** : les routeurs font `replaceChild(..., rootElement.childNodes[0])`, ce qui suppose que `#root` ne contient qu'un seul nœud (pas d'espaces/commentaires ajoutés dedans).
 - **Pas de paramètres de route** : la correspondance est exacte (`"/user/42"` ne matche pas `"/user/:id"`).
+- **`Page404Struct.js` utilise `BrowserLink`** : avec `HashRouter`, son lien ne navigue pas. Il faut le remplacer par `HashLink` (ou choisir le lien selon le routeur).
 - **Ouverture directe du fichier (`file://`)** : `pathname` vaut alors le chemin du fichier → toujours la route `"*"`. Utiliser un serveur, ou le `HashRouter`.
 
 ## Pistes d'évolution
